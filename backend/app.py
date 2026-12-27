@@ -1,32 +1,22 @@
-# Import necessary libraries
 import numpy as np
-import joblib  # For loading the serialized model
-import pandas as pd  # For data manipulation
-from flask import Flask, request, jsonify  # For creating the Flask API
+import joblib
+import pandas as pd
+from flask import Flask, request, jsonify
 import os
 
-# Initialize Flask app with a name
 superkart_api = Flask("SuperKart")
 
-# Resolve absolute path to the serialized model file relative to this script's location
 current_dir = os.path.dirname(os.path.abspath(__file__))
 model_path = os.path.join(current_dir, "superkart_model.joblib")
-
-# Load the trained model
 model = joblib.load(model_path)
 
-# Define a route for the home page
-@superkart_api.get('/')
+@superkart_api.route('/', methods=['GET'])
 def home():
     return "Welcome to the SuperKart System"
 
-# Define an endpoint to predict sales for a single product
-@superkart_api.post('/v1/predict')
+@superkart_api.route('/v1/predict', methods=['POST'])
 def predict_sales():
-    # Get JSON data from the request
-    data = request.get_json()
-
-    # Extract relevant features from the input data
+    data = request.get_json(force=True)
     sample = {
         'Product_Weight': data['Product_Weight'],
         'Product_Sugar_Content': data['Product_Sugar_Content'],
@@ -39,33 +29,17 @@ def predict_sales():
         'Store_Age_Years': data['Store_Age_Years'],
         'Product_Type_Category': data['Product_Type_Category']
     }
-
-    # Convert the extracted data into a DataFrame
     input_data = pd.DataFrame([sample])
-
-    # Make a prediction using the trained model
     prediction = model.predict(input_data).tolist()[0]
-
-    # Return the prediction as a JSON response
     return jsonify({'Sales': prediction})
 
-# Define an endpoint to predict sales for a batch of products
-@superkart_api.post('/v1/predictbatch')
+@superkart_api.route('/v1/predictbatch', methods=['POST'])
 def predict_sales_batch():
-    # Get the uploaded CSV file from the request
     file = request.files['file']
-
-    # Read the file into a DataFrame
     input_data = pd.read_csv(file)
-
-    # Make predictions for the batch data
     predictions = model.predict(input_data).tolist()
-
-    # Create an output dictionary mapping row index to predicted sales
     output_dict = {str(i): round(pred, 2) for i, pred in enumerate(predictions)}
+    return jsonify(output_dict)
 
-    return output_dict
-
-# Run the Flask app
 if __name__ == '__main__':
-    superkart_api.run(debug=True)
+    superkart_api.run(host='0.0.0.0', port=7860, debug=True)
