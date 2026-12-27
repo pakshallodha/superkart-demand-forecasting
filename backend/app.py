@@ -3,12 +3,17 @@ import numpy as np
 import joblib  # For loading the serialized model
 import pandas as pd  # For data manipulation
 from flask import Flask, request, jsonify  # For creating the Flask API
+import os
 
 # Initialize Flask app with a name
 superkart_api = Flask("SuperKart")
 
+# Resolve absolute path to the serialized model file relative to this script's location
+current_dir = os.path.dirname(os.path.abspath(__file__))
+model_path = os.path.join(current_dir, "superkart_model.joblib")
+
 # Load the trained model
-model = joblib.load("superkart_model.joblib")
+model = joblib.load(model_path)
 
 # Define a route for the home page
 @superkart_api.get('/')
