@@ -49,7 +49,7 @@ with tab1:
             response = requests.post(f"{BACKEND_URL}/v1/predict", json=payload)
             if response.status_code == 200:
                 result = response.json()
-                st.success(f"🎯 Predicted Sales Total: ${result['Sales']:.2f}")
+                st.success(f"🎯 Predicted Sales Total: ${result['Sales']:.2f}")
             else:
                 st.error(f"Error from backend server: Code {response.status_code}")
         except Exception as e:
@@ -57,7 +57,7 @@ with tab1:
 
 with tab2:
     st.subheader("Upload CSV File for Batch Sales Forecasts")
-    uploaded_file = st.file_uploader("Choose a CSV file", type="csv")
+    uploaded_file = st.file_file = st.file_uploader("Choose a CSV file", type="csv")
 
     if uploaded_file is not None:
         # Read data preview
@@ -66,6 +66,7 @@ with tab2:
 
         if st.button("Generate Batch Predictions"):
             uploaded_file.seek(0)
+            files = {'file': uploaded_file.getvalue()}
             try:
                 response = requests.post(f"{BACKEND_URL}/v1/predictbatch", files={'file': ('batch.csv', uploaded_file.getvalue(), 'text/csv')})
                 if response.status_code == 200:
